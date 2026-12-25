@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { Lights, Snow } from "@/app/components/Festive";
 
 export default function Header({ active }: { active?: "photos" | "upload" }) {
   const link = (on: boolean) =>
     on ? "text-white" : "text-white/70 hover:text-white transition-colors";
   return (
-    <header className="festive-header relative bg-pine text-white">
-      <Snow />
-      <nav className="relative mx-auto flex max-w-6xl items-baseline justify-between px-5 py-6 sm:px-8">
+    <header className="festive-header bg-pine text-white">
+      <nav className="mx-auto flex max-w-6xl items-baseline justify-between px-5 py-6 sm:px-8">
         <Link href="/" className="font-serif text-2xl tracking-tight sm:text-3xl">
           Katie Garrett
           <span className="mt-0.5 block text-sm italic tracking-normal text-gold">Merry Christmas</span>
@@ -21,7 +19,6 @@ export default function Header({ active }: { active?: "photos" | "upload" }) {
           </li>
         </ul>
       </nav>
-      <Lights />
     </header>
   );
 }

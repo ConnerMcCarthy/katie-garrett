@@ -41,38 +41,23 @@ body {
 
 .snowflake {
   position: absolute;
-  top: -6px;
+  top: -12px;
   border-radius: 50%;
-  background: #fff;
-  opacity: 0.6;
+  /* Pale blue rather than white, so it shows on the cream background. */
+  background: #c3d7e6;
+  box-shadow: 0 0 3px #c3d7e6;
+  opacity: 0.85;
   animation: snowfall linear infinite;
-}
-
-.lights-glow {
-  animation: twinkle 3.6s ease-in-out infinite;
-}
-
-.lights-late .lights-glow {
-  animation-delay: -1.8s;
 }
 
 @keyframes snowfall {
   to {
-    transform: translate(18px, 130px);
-  }
-}
-
-@keyframes twinkle {
-  50% {
-    opacity: 0.15;
+    transform: translate(40px, calc(100vh + 24px));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .snowflake {
     display: none;
-  }
-  .lights-glow {
-    animation: none;
   }
 }
