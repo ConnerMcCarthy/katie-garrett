@@ -130,3 +130,14 @@ export function formatDate(date: string) {
     timeZone: "UTC",
   });
 }
+
+/** Content-Disposition for downloading an item: its original name if known, else its date. */
+export async function downloadDisposition(id: string, ext: "jpg" | "mp4") {
+  const photo = (await getPhotos()).find((p) => p.id === id);
+  const stem = photo?.originalName
+    ? photo.originalName.replace(/\.[^.]+$/, "")
+    : `katie-garrett-${photo?.date ?? "photo"}-${id.slice(0, 6)}`;
+  const name = `${stem.replace(/[\\/:*?"<>|\x00-\x1f]+/g, "_").slice(0, 150)}.${ext}`;
+  const ascii = name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "_");
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}

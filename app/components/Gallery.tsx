@@ -109,9 +109,26 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
             <time dateTime={current.date} className="font-serif text-lg">
               {current.label}
             </time>
-            <button type="button" onClick={close} className="px-2 py-1 text-white/70 hover:text-white">
-              Close ✕
-            </button>
+            <div className="flex items-center gap-2">
+              <a
+                href={
+                  current.kind === "video"
+                    ? `/api/video/${current.id}.mp4?download=1`
+                    : `/api/img/full/${current.file}?download=1`
+                }
+                download
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1.5 rounded px-2 py-1 text-white/70 hover:text-white"
+              >
+                <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Download
+              </a>
+              <button type="button" onClick={close} className="px-2 py-1 text-white/70 hover:text-white">
+                Close ✕
+              </button>
+            </div>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16">
             {current.kind === "video" ? (

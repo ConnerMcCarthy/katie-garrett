@@ -1,10 +1,11 @@
 import { createReadStream } from "fs";
 import { stat } from "fs/promises";
 import { Readable } from "stream";
-import { videoPath } from "@/app/lib/photos";
+import { downloadDisposition, videoPath } from "@/app/lib/photos";
 
 type Ctx = { params: Promise<{ file: string }> };
 
+// ?download=1 serves it as a file download.
 // Supports Range requests, which browsers (Safari especially) need to play and seek video.
 export async function GET(request: Request, { params }: Ctx) {
   const { file } = await params;
@@ -21,6 +22,10 @@ export async function GET(request: Request, { params }: Ctx) {
     "Accept-Ranges": "bytes",
     "Cache-Control": "public, max-age=31536000, immutable",
   };
+  if (new URL(request.url).searchParams.has("download")) {
+    headers["Content-Disposition"] = await downloadDisposition(match[1], "mp4");
+    headers["Cache-Control"] = "no-store";
+  }
 
   const range = request.headers.get("range");
   const m = range && /^bytes=(\d*)-(\d*)$/.exec(range.trim());
