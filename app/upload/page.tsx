@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/app/components/Header";
 import type { Photo } from "@/app/lib/photos";
+import { dateFromFilename } from "@/app/lib/filenameDate";
 
 const KEY = "kg-upload-password";
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -16,6 +17,8 @@ type Item = {
   kind: "image" | "video";
   preview: string;
   date: string;
+  /** Where the date came from, for the hint under the field. */
+  dateSource: "name" | "manual" | "file" | null;
   caption: string;
   status: "ready" | "uploading" | "done" | "error";
   progress: number;
@@ -134,17 +137,20 @@ export default function UploadPage() {
       if (!kind) bad.push(`${file.name}: not a supported photo or video (JPEG, PNG, WebP, or any common video)`);
       else if (kind === "image" && file.size > IMAGE_MAX) bad.push(`${file.name}: photos must be under 50 MB`);
       else if (kind === "video" && file.size > VIDEO_MAX) bad.push(`${file.name}: videos must be under 2 GB`);
-      else
+      else {
+        const fromName = dateFromFilename(file.name);
         next.push({
           key: crypto.randomUUID(),
           file,
           kind,
           preview: URL.createObjectURL(file),
-          date: "",
+          date: fromName ?? "",
+          dateSource: fromName ? "name" : null,
           caption: "",
           status: "ready",
           progress: 0,
         });
+      }
     }
     setRejected(bad);
     setItems((cur) => [...cur, ...next]);
@@ -167,7 +173,12 @@ export default function UploadPage() {
       cur.map((it) =>
         it.status === "done"
           ? it
-          : { ...it, date: allDate || it.date, caption: allCaption || it.caption }
+          : {
+              ...it,
+              date: allDate || it.date,
+              dateSource: allDate ? "manual" : it.dateSource,
+              caption: allCaption || it.caption,
+            }
       )
     );
   }
@@ -206,7 +217,12 @@ export default function UploadPage() {
               onProgress
             );
       if (status >= 200 && status < 300 && data.photo) {
-        patchItem(it.key, { status: "done", progress: 1, date: data.photo.date });
+        patchItem(it.key, {
+          status: "done",
+          progress: 1,
+          date: data.photo.date,
+          dateSource: it.date ? it.dateSource : "file",
+        });
       } else {
         patchItem(it.key, {
           status: "error",
@@ -289,7 +305,8 @@ export default function UploadPage() {
       <main className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
         <h1 className="font-serif text-2xl">Upload photos &amp; videos</h1>
         <p className="mt-1 text-sm text-muted">
-          Each one is filed under the date it was taken, read from the file. Set a date only to change it.
+          Each one is filed under its date: taken from the file name when it has one (like
+          IMG_20240704_…), otherwise read from the photo itself. You can change any date before uploading.
         </p>
 
         <label
@@ -370,10 +387,12 @@ export default function UploadPage() {
                       type="date"
                       value={it.date}
                       disabled={locked(it)}
-                      onChange={(e) => patchItem(it.key, { date: e.target.value })}
+                      onChange={(e) =>
+                        patchItem(it.key, { date: e.target.value, dateSource: e.target.value ? "manual" : null })
+                      }
                       className={input}
-                      aria-label="Date (leave blank to use the date it was taken)"
-                      title="Leave blank to use the date it was taken"
+                      aria-label="Date (leave blank to read it from the photo)"
+                      title="Leave blank to read the date from the photo itself"
                     />
                     <input
                       type="text"
@@ -385,6 +404,9 @@ export default function UploadPage() {
                     />
                     <div className="text-xs text-muted sm:col-span-2">
                       {it.file.name} · {sizeLabel(it.file.size)}
+                      {it.dateSource === "name" && " · date from file name"}
+                      {it.dateSource === "file" && " · date read from the photo"}
+                      {it.dateSource === null && it.status !== "done" && " · date will be read from the photo"}
                       {it.status === "uploading" && ` · uploading ${Math.round(it.progress * 100)}%`}
                       {it.status === "done" && (
                         <span className="text-green-700">
