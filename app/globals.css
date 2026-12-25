@@ -5,7 +5,9 @@
   --foreground: #1f1b18;
   --muted: #847b73;
   --line: #e7e2db;
-  --accent: #9a4a2b;
+  --accent: #a32a2a;
+  --pine: #1d3d30;
+  --gold: #f0cd84;
 }
 
 @theme inline {
@@ -14,6 +16,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-pine: var(--pine);
+  --color-gold: var(--gold);
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -28,4 +32,47 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Christmas decorations (see app/components/Festive.tsx) */
+.festive-header :focus-visible {
+  outline-color: var(--gold);
+}
+
+.snowflake {
+  position: absolute;
+  top: -6px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.6;
+  animation: snowfall linear infinite;
+}
+
+.lights-glow {
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+.lights-late .lights-glow {
+  animation-delay: -1.8s;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translate(18px, 130px);
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none;
+  }
+  .lights-glow {
+    animation: none;
+  }
 }
