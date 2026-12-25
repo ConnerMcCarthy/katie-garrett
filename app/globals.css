@@ -34,6 +34,32 @@ body {
   outline-offset: 2px;
 }
 
+.date-bar {
+  container-type: scroll-state;
+}
+
+.date-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* Where supported, only fill the bar while it is stuck over photos, so it
+   doesn't hide the snow the rest of the time. */
+@supports (container-type: scroll-state) {
+  .date-bar::before {
+    visibility: hidden;
+  }
+  @container scroll-state(stuck: top) {
+    .date-bar::before {
+      visibility: visible;
+    }
+  }
+}
+
 /* Christmas decorations (see app/components/Festive.tsx) */
 .festive-header :focus-visible {
   outline-color: var(--gold);
@@ -41,18 +67,35 @@ body {
 
 .snowflake {
   position: absolute;
-  top: -12px;
-  border-radius: 50%;
+  top: -48px;
   /* Pale blue rather than white, so it shows on the cream background. */
-  background: #c3d7e6;
-  box-shadow: 0 0 3px #c3d7e6;
-  opacity: 0.85;
+  color: #a6c4da;
   animation: snowfall linear infinite;
 }
 
+.snowflake svg {
+  display: block;
+  animation: snowspin linear infinite;
+}
+
 @keyframes snowfall {
+  25% {
+    transform: translate(22px, calc(25vh + 24px));
+  }
+  50% {
+    transform: translate(4px, calc(50vh + 48px));
+  }
+  75% {
+    transform: translate(28px, calc(75vh + 72px));
+  }
   to {
-    transform: translate(40px, calc(100vh + 24px));
+    transform: translate(10px, calc(100vh + 96px));
+  }
+}
+
+@keyframes snowspin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

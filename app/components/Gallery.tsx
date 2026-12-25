@@ -52,7 +52,7 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
     <>
       {groups.map((group) => (
         <section key={group.date} className="pt-10 sm:pt-14">
-          <h2 className="sticky top-0 z-10 -mx-5 mb-4 bg-background/90 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+          <h2 className="date-bar sticky top-0 z-10 -mx-5 mb-4 px-5 py-3 sm:-mx-8 sm:px-8">
             <time dateTime={group.date} className="font-serif text-xl tracking-tight sm:text-2xl">
               {group.label}
             </time>
