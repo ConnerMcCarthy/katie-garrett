@@ -8,13 +8,33 @@ export type Photo = {
   caption: string;
   width: number;
   height: number;
-  /** Filename shared by the full and thumb copies. */
+  /** Filename shared by the full and thumb copies (for videos: the poster frame). */
   file: string;
   uploadedAt: string;
+  /** Missing on older entries, which are all images. */
+  kind?: "image" | "video";
+  /** Videos only: "processing" while converting; only "ready" videos are shown publicly. */
+  status?: "processing" | "ready" | "failed";
+  /** Videos only, in seconds. */
+  duration?: number;
 };
+
+export function isVisible(p: Photo) {
+  return p.kind !== "video" || p.status === "ready";
+}
 
 export const DATA_DIR = path.join(process.cwd(), "data");
 export const IMAGE_DIR = path.join(DATA_DIR, "images");
+export const VIDEO_DIR = path.join(DATA_DIR, "videos");
+export const INCOMING_DIR = path.join(DATA_DIR, "incoming");
+
+export function videoPath(id: string) {
+  return path.join(VIDEO_DIR, `${path.basename(id)}.mp4`);
+}
+
+export function incomingPath(id: string) {
+  return path.join(INCOMING_DIR, path.basename(id));
+}
 const DB_PATH = path.join(DATA_DIR, "photos.json");
 
 export function imagePath(size: "full" | "thumb", file: string) {
@@ -61,7 +81,10 @@ export function addPhoto(photo: Photo) {
   });
 }
 
-export function updatePhoto(id: string, changes: Partial<Pick<Photo, "date" | "caption">>) {
+export function updatePhoto(
+  id: string,
+  changes: Partial<Pick<Photo, "date" | "caption" | "status" | "duration" | "width" | "height">>
+) {
   return withLock(async () => {
     const photos = await getPhotos();
     const photo = photos.find((p) => p.id === id);
@@ -80,6 +103,10 @@ export function removePhoto(id: string) {
     await save(photos.filter((p) => p.id !== id));
     await unlink(imagePath("full", photo.file)).catch(() => {});
     await unlink(imagePath("thumb", photo.file)).catch(() => {});
+    if (photo.kind === "video") {
+      await unlink(videoPath(photo.id)).catch(() => {});
+      await unlink(incomingPath(photo.id)).catch(() => {});
+    }
     return true;
   });
 }

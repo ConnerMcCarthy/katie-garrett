@@ -5,6 +5,11 @@ import type { Photo } from "@/app/lib/photos";
 
 type LabeledPhoto = Photo & { label: string };
 
+function formatDuration(seconds = 0) {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -28,6 +33,8 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
+      // Let arrow keys seek when the video player has focus.
+      if (e.target instanceof HTMLVideoElement) return;
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
     };
@@ -50,7 +57,7 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
               {group.label}
             </time>
             <span className="ml-3 text-sm text-muted">
-              {group.items.length} {group.items.length === 1 ? "photo" : "photos"}
+              {group.items.length} {group.items.length === 1 ? "item" : "items"}
             </span>
           </h2>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
@@ -59,8 +66,11 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
                 <button
                   type="button"
                   onClick={() => setOpen(index)}
-                  className="group block w-full overflow-hidden rounded-sm bg-line"
-                  aria-label={photo.caption || `Photo from ${photo.label}`}
+                  className="group relative block w-full overflow-hidden rounded-sm bg-line"
+                  aria-label={
+                    photo.caption ||
+                    `${photo.kind === "video" ? "Video" : "Photo"} from ${photo.label}`
+                  }
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -69,6 +79,14 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
                     loading="lazy"
                     className="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                   />
+                  {photo.kind === "video" && (
+                    <span className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
+                      <svg viewBox="0 0 10 12" className="h-2.5 w-2.5 fill-current" aria-hidden="true">
+                        <path d="M0 0l10 6-10 6z" />
+                      </svg>
+                      {formatDuration(photo.duration)}
+                    </span>
+                  )}
                 </button>
                 {photo.caption && (
                   <p className="mt-1.5 line-clamp-2 text-sm text-muted">{photo.caption}</p>
@@ -96,16 +114,31 @@ export default function Gallery({ photos }: { photos: LabeledPhoto[] }) {
             </button>
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={current.id}
-              src={`/api/img/full/${current.file}`}
-              alt={current.caption}
-              width={current.width}
-              height={current.height}
-              className="max-h-full max-w-full object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
+            {current.kind === "video" ? (
+              <video
+                key={current.id}
+                src={`/api/video/${current.id}.mp4`}
+                poster={`/api/img/full/${current.file}`}
+                width={current.width}
+                height={current.height}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-full max-w-full object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={current.id}
+                src={`/api/img/full/${current.file}`}
+                alt={current.caption}
+                width={current.width}
+                height={current.height}
+                className="max-h-full max-w-full object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
             {photos.length > 1 && (
               <>
                 <button
