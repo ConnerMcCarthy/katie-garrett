@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "@/app/components/Header";
+import FixDates from "@/app/components/FixDates";
 import type { Photo } from "@/app/lib/photos";
 import { dateFromFilename } from "@/app/lib/filenameDate";
 
@@ -200,6 +201,7 @@ export default function UploadPage() {
                 "x-fallback-date": fallbackDate,
                 "x-tz-offset": String(new Date().getTimezoneOffset()),
                 "x-caption": encodeURIComponent(it.caption),
+                "x-file-name": encodeURIComponent(it.file.name),
               },
               onProgress
             )
@@ -450,6 +452,8 @@ export default function UploadPage() {
             </div>
           </>
         )}
+
+        <FixDates password={password} onApplied={loadPhotos} />
 
         <h2 className="mt-16 font-serif text-xl">On the site ({photos.length})</h2>
         <ul className="mt-4 divide-y divide-line border-y border-line">

@@ -17,6 +17,8 @@ export type Photo = {
   status?: "processing" | "ready" | "failed";
   /** Videos only, in seconds. */
   duration?: number;
+  /** File name it was uploaded with (not recorded before 2026-12-25). */
+  originalName?: string;
 };
 
 export function isVisible(p: Photo) {
@@ -83,7 +85,9 @@ export function addPhoto(photo: Photo) {
 
 export function updatePhoto(
   id: string,
-  changes: Partial<Pick<Photo, "date" | "caption" | "status" | "duration" | "width" | "height">>
+  changes: Partial<
+    Pick<Photo, "date" | "caption" | "status" | "duration" | "width" | "height" | "originalName">
+  >
 ) {
   return withLock(async () => {
     const photos = await getPhotos();

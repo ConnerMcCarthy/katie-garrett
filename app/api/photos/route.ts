@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import sharp from "sharp";
 import exifReader from "exif-reader";
 import { checkPassword, passwordFrom } from "@/app/lib/auth";
+import { makeThumb } from "@/app/lib/thumb";
 import { addPhoto, getPhotos, imagePath, IMAGE_DIR, isValidDate, sortPhotos, type Photo } from "@/app/lib/photos";
 import path from "path";
 
@@ -76,11 +77,7 @@ export async function POST(request: Request) {
       .resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .jpeg({ quality: 85, mozjpeg: true })
       .toBuffer({ resolveWithObject: true });
-    const thumb = await sharp(input)
-      .rotate()
-      .resize({ width: 900, height: 900, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 80, mozjpeg: true })
-      .toBuffer();
+    const thumb = await makeThumb(input);
 
     await writeFile(imagePath("full", name), full.data);
     await writeFile(imagePath("thumb", name), thumb);
@@ -93,6 +90,7 @@ export async function POST(request: Request) {
       height: full.info.height,
       file: name,
       uploadedAt: new Date().toISOString(),
+      originalName: file.name.slice(0, 255),
     };
     await addPhoto(photo);
     return NextResponse.json({ photo });
